@@ -140,12 +140,28 @@
   document.getElementById('btnGen').addEventListener('click', genNow);
 
   document.getElementById('btnSave').addEventListener('click', () => {
-    encCanvas.toBlob(blob => {
+    encCanvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], 'three_code.png', { type: 'image/png' });
+      // 移动端：调起原生分享面板，可直接「保存图片 / 添加到照片」存入相册
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Three-Code', text: 'Three-Code' });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return; // 用户主动取消分享
+          // 分享失败则继续走下面的下载兜底
+        }
+      }
+      // 桌面端兜底：使用 download 属性下载
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'three_code.png';
+      document.body.appendChild(a);
       a.click();
-    });
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
   });
 
   /* ───────── 扫描 ───────── */
