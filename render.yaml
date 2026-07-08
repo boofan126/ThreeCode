@@ -1,0 +1,20 @@
+# Render 部署配置 —— 三位码 H5 工具（纯静态站点，无后端，无构建）
+#
+# 目录结构：
+#   three-code-h5/
+#   ├── render.yaml      # 本文件，放在仓库根目录
+#   ├── README.md        # 部署说明
+#   ├── .gitignore
+#   └── public/          # 实际托管的静态资源目录
+#       ├── index.html
+#       ├── core.js
+#       ├── decoder.js
+#       ├── main.js
+#       └── 404.html
+#
+# 部署时在 Render 把 Root Directory 设为仓库根（.），
+# 本配置 staticDir 指向 public/，仅托管该目录下的网页资源。
+type: static
+name: three-code-h5
+staticDir: "public"
+buildCommand: ""

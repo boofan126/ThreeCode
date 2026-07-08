@@ -1,0 +1,10 @@
+# 测试/调试脚本（非运行所需，部署时排除）
+test_decode.js
+gen_py_code.py
+test_py_to_js.js
+js_to_py.js
+decode_js_py.py
+
+# 测试导出的像素 JSON 产物（每次跑测试会重新生成）
+js_code.json
+py_code.json

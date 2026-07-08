@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render 部署步骤 · 三位码 H5</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+         background:#0c0e1a; color:#e8ebf5; line-height:1.6; }
+  .top { background:linear-gradient(135deg,#5468ff,#7c5cff); color:#fff;
+         padding:34px 24px; }
+  .top h1 { margin:0 0 6px; font-size:24px; }
+  .top p { margin:0; opacity:.9; font-size:14px; }
+  .wrap { max-width:780px; margin:0 auto; padding:24px 18px 60px; }
+  .step { display:flex; gap:16px; margin:22px 0; }
+  .num { flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+         background:#5468ff; color:#fff; font-weight:700; display:grid; place-items:center;
+         font-size:16px; box-shadow:0 4px 14px rgba(84,104,255,.5); }
+  .body { flex:1; }
+  .body h2 { margin:4px 0 8px; font-size:17px; color:#fff; }
+  .body p { margin:0 0 10px; font-size:14px; color:#b9c0d8; }
+  .screen { background:#151826; border:1px solid #2a2f45; border-radius:12px;
+            padding:16px; font-size:13px; }
+  .field { display:flex; align-items:center; gap:10px; padding:8px 0;
+           border-bottom:1px dashed #262b40; }
+  .field:last-child { border-bottom:0; }
+  .field label { width:140px; color:#8b93b3; flex:0 0 auto; }
+  .field .val { color:#e8ebf5; font-family:ui-monospace,Menlo,Consolas,monospace;
+                background:#0e1120; border:1px solid #2a2f45; border-radius:6px;
+                padding:4px 10px; flex:1; }
+  .field .val.ok { color:#7ee2a8; border-color:#2c5b43; }
+  .pill { display:inline-block; background:rgba(84,104,255,.16); color:#aab4ff;
+          border:1px solid rgba(84,104,255,.4); border-radius:999px;
+          padding:2px 10px; font-size:12px; margin:2px 4px 2px 0; }
+  .note { background:rgba(126,226,168,.08); border:1px solid rgba(126,226,168,.35);
+          color:#bff0d4; border-radius:10px; padding:10px 14px; font-size:13px; margin-top:8px; }
+  .warn { background:rgba(255,196,84,.08); border:1px solid rgba(255,196,84,.35);
+          color:#ffe2a8; border-radius:10px; padding:10px 14px; font-size:13px; margin-top:8px; }
+  .btn { display:inline-block; background:#5468ff; color:#fff; border-radius:8px;
+         padding:8px 14px; font-size:13px; font-weight:600; margin-top:6px; }
+  .tree { background:#0e1120; border:1px solid #2a2f45; border-radius:10px;
+          padding:14px 16px; font-family:ui-monospace,Menlo,Consolas,monospace;
+          font-size:12.5px; color:#cdd3ea; white-space:pre; overflow:auto; }
+  footer { text-align:center; color:#5b6385; font-size:12px; padding:20px; }
+  code { background:#0e1120; border:1px solid #2a2f45; border-radius:5px;
+         padding:1px 6px; font-size:12.5px; color:#aab4ff; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Render 部署步骤 · 三位码 H5</h1>
+  <p>纯静态站点 · 零构建 · 默认 HTTPS — 跟着 7 步即可上线</p>
+</div>
+
+<div class="wrap">
+
+  <div class="step">
+    <div class="num">1</div>
+    <div class="body">
+      <h2>推送代码到 GitHub</h2>
+      <p>把整个 <code>three-code-h5</code> 仓库推到 GitHub，确保仓库根包含 <code>render.yaml</code> 与 <code>public/</code>。</p>
+      <div class="tree">three-code-h5/
+├── render.yaml      ← 部署配置（仓库根）
+├── README.md
+├── README.en.md
+├── .gitignore
+└── public/          ← 实际托管的网页
+    ├── index.html
+    ├── core.js
+    ├── decoder.js
+    ├── main.js
+    └── 404.html</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div class="body">
+      <h2>新建 Static Site</h2>
+      <p>进入 Render 控制台，点击 <span class="pill">New</span> → <span class="pill">Static Site</span>，然后连接你的 GitHub 账号并选中该仓库。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div class="body">
+      <h2>填写基础信息</h2>
+      <p>在创建表单中填写以下内容（仓库连接后 Render 会自动读取 <code>render.yaml</code>，大部分字段已预填）。</p>
+      <div class="screen">
+        <div class="field"><label>Name</label><div class="val ok">three-code-h5</div></div>
+        <div class="field"><label>Root Directory</label><div class="val ok">.   (仓库根)</div></div>
+        <div class="field"><label>Branch</label><div class="val ok">main</div></div>
+        <div class="field"><label>Build Command</label><div class="val">（留空 / 由 render.yaml 接管）</div></div>
+        <div class="field"><label>Publish Directory</label><div class="val ok">public   (staticDir)</div></div>
+      </div>
+      <div class="note">因为仓库根已有 <code>render.yaml</code>，Render 会跳过手动配置、直接用文件里的 <code>staticDir: "public"</code> 与空 build。想手动也能：Build Command 留空、Publish Directory 填 <code>public</code>。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">4</div>
+    <div class="body">
+      <h2>创建并部署</h2>
+      <p>点击 <span class="btn">Create Static Site</span>，Render 立即开始部署。纯静态、无构建步骤，通常几秒完成。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">5</div>
+    <div class="body">
+      <h2>获取上线地址</h2>
+      <p>部署完成后，控制台会显示类似下面的地址，点击即可访问：</p>
+      <div class="screen"><div class="field"><label>Live URL</label><div class="val ok">https://three-code-h5.onrender.com</div></div></div>
+      <div class="note">Render 默认签发 HTTPS 证书 — 这是扫码（摄像头）能正常工作的前提。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">6</div>
+    <div class="body">
+      <h2>手机实测</h2>
+      <p>用手机浏览器打开上面的 HTTPS 地址：</p>
+      <p>① 切到「生成」Tab，输入文本点「生成码」，可「保存图片」；<br>② 切到「扫描」Tab，点「开始扫描」授权摄像头对准码图；<br>③ 或点「选择图片」解码本地 PNG，验证与电脑端互通。</p>
+      <div class="warn">iOS Safari 的摄像头必须在 HTTPS 下才可用 — 直接用 Render 的 <code>onrender.com</code> 域名即可，无需额外配置。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">7</div>
+    <div class="body">
+      <h2>完成 & 收尾</h2>
+      <p>如需自定义域名，在 Render 控制台的 <span class="pill">Settings → Custom Domains</span> 中绑定并配置 DNS 即可（仍为 HTTPS）。</p>
+      <p>项目无后端、无环境变量、无运行时，免费 static 站点也不会休眠。</p>
+    </div>
+  </div>
+
+</div>
+<footer>三位码 H5 · Render 部署指南（内容可直接复制使用）</footer>
+</body>
+</html>

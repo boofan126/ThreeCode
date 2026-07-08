@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>页面未找到 · 三位码工具</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    color: #e7f0ff;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(45,212,255,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 110%, rgba(79,139,255,0.10), transparent 55%),
+      linear-gradient(160deg, #060d1f 0%, #0a1733 45%, #0d2148 100%);
+    background-attachment: fixed;
+    display: grid; place-items: center; min-height: 100%;
+    padding: 24px; text-align: center;
+  }
+  .card {
+    background: rgba(146,190,255,0.06);
+    border: 1px solid rgba(120,178,255,0.20);
+    border-radius: 16px; padding: 34px 30px; max-width: 420px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+  }
+  .logo {
+    width: 56px; height: 56px; margin: 0 auto 16px;
+    display: grid; place-items: center; border-radius: 14px;
+    background: linear-gradient(145deg, rgba(45,212,255,0.22), rgba(79,139,255,0.10));
+    border: 1px solid rgba(120,178,255,0.20);
+    box-shadow: 0 0 18px rgba(45,212,255,0.28), inset 0 0 12px rgba(45,212,255,0.10);
+  }
+  .logo svg { width: 30px; height: 30px; }
+  .code { font-size: 64px; font-weight: 700; letter-spacing: 2px; margin: 6px 0 2px;
+          background: linear-gradient(135deg, #2dd4ff, #4f8bff);
+          -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+  p { font-size: 14px; color: #8fa6cf; line-height: 1.7; margin: 0 0 22px; }
+  a {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #2dd4ff, #4f8bff); color: #03101f;
+    border: 0; border-radius: 12px; padding: 12px 22px; font-size: 15px; font-weight: 600;
+    text-decoration: none; box-shadow: 0 4px 16px rgba(45,212,255,0.28);
+  }
+  a:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(45,212,255,0.45); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3M21 14v7M17 21h4"/>
+      </svg>
+    </div>
+    <div class="code">404</div>
+    <h1>页面走丢了</h1>
+    <p>你访问的地址不存在。<br>返回首页即可使用三位码的生成与扫码功能。</p>
+    <a href="/">返回首页</a>
+  </div>
+</body>
+</html>

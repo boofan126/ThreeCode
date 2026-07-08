@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>三位码工具 · 手机端</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg0: #060d1f;
+    --bg1: #0a1733;
+    --bg2: #0d2148;
+    --glass: rgba(146, 190, 255, 0.06);
+    --glass-bd: rgba(120, 178, 255, 0.20);
+    --accent: #2dd4ff;
+    --accent2: #4f8bff;
+    --accent-soft: rgba(45, 212, 255, 0.14);
+    --txt: #e7f0ff;
+    --txt-dim: #8fa6cf;
+    --ok: #34e0a1;
+    --err: #ff6b81;
+    --radius: 16px;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    color: var(--txt);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(45,212,255,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 110%, rgba(79,139,255,0.10), transparent 55%),
+      linear-gradient(160deg, var(--bg0) 0%, var(--bg1) 45%, var(--bg2) 100%);
+    background-attachment: fixed;
+    min-height: 100%;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(120,178,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,178,255,0.045) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at 50% 30%, #000 30%, transparent 85%);
+  }
+  .app { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 0 0 28px; }
+
+  /* 顶部 */
+  header {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px 18px 16px;
+  }
+  .logo {
+    width: 42px; height: 42px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(45,212,255,0.22), rgba(79,139,255,0.10));
+    border: 1px solid var(--glass-bd);
+    box-shadow: 0 0 18px rgba(45,212,255,0.28), inset 0 0 12px rgba(45,212,255,0.10);
+  }
+  .logo svg { width: 24px; height: 24px; }
+  .title-wrap h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+  .title-wrap p { margin: 3px 0 0; font-size: 11.5px; color: var(--txt-dim); letter-spacing: .3px; }
+
+  /* 语言切换 */
+  .lang-switch { margin-left: auto; display: flex; gap: 6px; flex: 0 0 auto; }
+  .lang-btn {
+    background: rgba(146,190,255,0.10); color: var(--txt-dim);
+    border: 1px solid var(--glass-bd); border-radius: 9px;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: .18s;
+  }
+  .lang-btn:hover { color: var(--txt); }
+  .lang-btn.active {
+    color: #03101f; border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 2px 10px rgba(45,212,255,0.35);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 10px; margin: 4px 16px 0;
+    background: var(--glass); border: 1px solid var(--glass-bd);
+    border-radius: 14px; padding: 6px; backdrop-filter: blur(8px);
+  }
+  .tab {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px; font-size: 14px; color: var(--txt-dim);
+    border-radius: 10px; cursor: pointer; transition: .2s; user-select: none;
+  }
+  .tab svg { width: 18px; height: 18px; }
+  .tab.active {
+    color: #03101f; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 4px 16px rgba(45,212,255,0.35);
+  }
+
+  /* 面板 / 卡片 */
+  .panel { display: none; padding: 16px; }
+  .panel.active { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-bd);
+    border-radius: var(--radius);
+    padding: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+  }
+  .card + .card { margin-top: 14px; }
+
+  .field-label {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13px; color: var(--txt-dim); margin: 2px 0 9px; letter-spacing: .3px;
+  }
+  .field-label svg { width: 15px; height: 15px; }
+
+  textarea, input[type=text] {
+    width: 100%; padding: 12px; font-size: 15px;
+    color: var(--txt); background: rgba(6,14,31,0.6);
+    border: 1px solid var(--glass-bd); border-radius: 12px;
+    resize: vertical; font-family: inherit; outline: none; transition: .2s;
+  }
+  textarea:focus, input[type=text]:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  ::placeholder { color: rgba(143,166,207,0.55); }
+
+  .row { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+  .row .lbl { font-size: 14px; color: var(--txt-dim); min-width: 56px; }
+  input[type=color] {
+    width: 46px; height: 36px; border: 1px solid var(--glass-bd);
+    border-radius: 10px; padding: 3px; background: rgba(6,14,31,0.6); cursor: pointer;
+  }
+  .swatch-meta { font-size: 13px; color: var(--txt); font-variant-numeric: tabular-nums; }
+
+  /* 按钮 */
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  button {
+    flex: 1; min-width: 120px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #03101f; border: 0; border-radius: 12px; padding: 12px 16px;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: .18s;
+    box-shadow: 0 4px 16px rgba(45,212,255,0.28);
+  }
+  button svg { width: 18px; height: 18px; }
+  button:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(45,212,255,0.45); }
+  button:active { transform: translateY(0); }
+  button.secondary {
+    background: rgba(146,190,255,0.10); color: var(--txt);
+    border: 1px solid var(--glass-bd); box-shadow: none;
+  }
+  button.secondary:hover { background: rgba(146,190,255,0.18); }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .canvas-wrap {
+    margin: 14px 0 4px; background: rgba(6,14,31,0.5);
+    border: 1px solid var(--glass-bd); border-radius: 14px;
+    padding: 14px; text-align: center; overflow: auto;
+    box-shadow: inset 0 0 24px rgba(45,212,255,0.05);
+  }
+  canvas { image-rendering: pixelated; max-width: 100%; height: auto; border-radius: 8px; }
+  #encCanvas, #checkCanvas { background: #fff; }
+  #scanCanvas, #picCanvas { display: none; }
+  video { width: 100%; border-radius: 14px; background: #000; max-height: 56vh;
+          border: 1px solid var(--glass-bd); box-shadow: inset 0 0 30px rgba(45,212,255,0.08); }
+
+  .result {
+    margin-top: 14px; padding: 13px 14px; border-radius: 12px;
+    background: rgba(52,224,161,0.08); border: 1px solid rgba(52,224,161,0.35);
+    font-size: 15px; min-height: 46px; word-break: break-all; line-height: 1.5;
+    color: #c9ffe9;
+  }
+  .result.err { background: rgba(255,107,129,0.08); border-color: rgba(255,107,129,0.38); color: #ffd2d9; }
+
+  .status { font-size: 13px; color: var(--accent); margin: 10px 2px 0; letter-spacing: .3px; }
+  .hint {
+    font-size: 12px; color: var(--txt-dim); line-height: 1.7; margin-top: 10px;
+    padding-left: 2px;
+  }
+  .hint svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(45,212,255,0.3);
+    padding: 4px 10px; border-radius: 999px; margin-top: 4px;
+  }
+  .pill svg { width: 13px; height: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3M21 14v7M17 21h4"/>
+      </svg>
+    </div>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">三位码 · 智能工具</h1>
+      <p data-i18n="appSub">生成 + 扫描 · 纯浏览器离线 · 内容不出端</p>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="zh">中文</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="gen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7V5a1 1 0 0 1 1-1h2M20 7V5a1 1 0 0 0-1-1h-2M4 17v2a1 1 0 0 0 1 1h2M20 17v2a1 1 0 0 1-1 1h-2"/>
+        <path d="M9 12h6M12 9v6"/>
+      </svg>
+      <span data-i18n="tabGen">生成</span>
+    </div>
+    <div class="tab" data-tab="scan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+      </svg>
+      <span data-i18n="tabScan">扫描</span>
+    </div>
+  </div>
+
+  <!-- 生成面板 -->
+  <div class="panel active" id="panel-gen">
+    <div class="card">
+      <div class="field-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>
+        </svg>
+        <span data-i18n="fldContent">编码内容</span>
+      </div>
+      <textarea id="encText" rows="3" data-i18n-ph="phText" placeholder="输入要编码的文本…">瑞普三位码·满宽布局</textarea>
+
+      <div class="row">
+        <span class="lbl" data-i18n="lblThird">第三色</span>
+        <input type="color" id="encColor" value="#ff0000">
+        <span class="swatch-meta" id="colorHint">#ff0000</span>
+      </div>
+
+      <div class="btns">
+        <button id="btnGen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M3 12h18"/>
+          </svg>
+          <span data-i18n="btnGen">生成码</span>
+        </button>
+        <button id="btnSave" class="secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>
+          </svg>
+          <span data-i18n="btnSave">保存图片</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="canvas-wrap"><canvas id="encCanvas"></canvas></div>
+      <div class="status" id="genStatus"></div>
+      <div class="hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+        <span data-i18n="genHint">生成的码与电脑端（three_code_v3.py）格式完全一致，可互相扫码解码。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 扫描面板 -->
+  <div class="panel" id="panel-scan">
+    <div class="card">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="btns" style="margin-top:12px;">
+        <button id="btnStart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+          </svg>
+          <span data-i18n="btnStart">开始扫描</span>
+        </button>
+        <button id="btnStop" class="secondary" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+          </svg>
+          <span data-i18n="btnStop">停止</span>
+        </button>
+        <button id="btnPick" class="secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>
+          </svg>
+          <span data-i18n="btnPick">选择图片</span>
+        </button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+    </div>
+
+    <div class="card">
+      <div class="canvas-wrap">
+        <canvas id="scanCanvas"></canvas>
+        <canvas id="picCanvas"></canvas>
+        <canvas id="checkCanvas"></canvas>
+      </div>
+      <div class="result" id="scanResult" data-i18n="scanInit">将镜头对准三位码，或点「选择图片」解码已有码图。</div>
+      <div class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg>
+        <span data-i18n="pillLocal">全程本地解码，图像不出端</span>
+      </div>
+      <div class="hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8fa6cf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+        <span data-i18n-html="scanHint">① 首次扫描需点「开始扫描」授权摄像头（iOS 需 HTTPS 或本机访问）；<br>② 解码完全在手机本地进行，图像不出端；<br>③ 可用电脑端生成的 PNG（如 preview_hui.png）通过「选择图片」验证互通。</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="core.js"></script>
+<script src="decoder.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
