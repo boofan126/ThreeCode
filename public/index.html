@@ -163,7 +163,9 @@
     box-shadow: inset 0 0 24px rgba(45,212,255,0.05);
   }
   canvas { image-rendering: pixelated; max-width: 100%; height: auto; border-radius: 8px; }
-  #encCanvas, #checkCanvas { background: #fff; }
+  #encCanvas { display: none; background: #fff; }
+  #checkCanvas { background: #fff; }
+  .code-img { image-rendering: pixelated; max-width: 100%; height: auto; border-radius: 8px; background: #fff; }
   #scanCanvas, #picCanvas { display: none; }
   video { width: 100%; border-radius: 14px; background: #000; max-height: 56vh;
           border: 1px solid var(--glass-bd); box-shadow: inset 0 0 30px rgba(45,212,255,0.08); }
@@ -263,11 +265,15 @@
     </div>
 
     <div class="card">
-      <div class="canvas-wrap"><canvas id="encCanvas"></canvas></div>
+      <div class="canvas-wrap"><canvas id="encCanvas"></canvas><img id="encImg" class="code-img" alt="三位码"></div>
       <div class="status" id="genStatus"></div>
       <div class="hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
         <span data-i18n="genHint">生成的码与电脑端（three_code_v3.py）格式完全一致，可互相扫码解码。</span>
+      </div>
+      <div class="hint" style="color:var(--accent);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span data-i18n="saveTip">💡 若「保存图片」无效，可长按上方图片 → 选「存储图片 / 添加到照片」</span>
       </div>
     </div>
   </div>

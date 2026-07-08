@@ -17,6 +17,7 @@
       btnGen: '生成码',
       btnSave: '保存图片',
       genHint: '生成的码与电脑端（three_code_v3.py）格式完全一致，可互相扫码解码。',
+      saveTip: '💡 若「保存图片」无效，可长按上方图片 → 选「存储图片 / 添加到照片」',
       btnStart: '开始扫描',
       btnStop: '停止',
       btnPick: '选择图片',
@@ -40,6 +41,7 @@
       btnGen: 'Generate',
       btnSave: 'Save Image',
       genHint: 'Output is fully compatible with the desktop tool (three_code_v3.py) — scan either way.',
+      saveTip: '💡 If "Save Image" fails, long-press the image above → choose "Save Image / Add to Photos"',
       btnStart: 'Start Scan',
       btnStop: 'Stop',
       btnPick: 'Pick Image',
@@ -123,6 +125,7 @@
   const encColor = document.getElementById('encColor');
   const colorHint = document.getElementById('colorHint');
   const encCanvas = document.getElementById('encCanvas');
+  const encImg = document.getElementById('encImg');
   const genStatus = document.getElementById('genStatus');
 
   encColor.addEventListener('input', () => { colorHint.textContent = encColor.value; });
@@ -134,6 +137,7 @@
     const m = core.generateMatrix(text, third, { square: true });
     m.third = third;
     drawMatrix(encCanvas, m, 8);
+    encImg.src = encCanvas.toDataURL('image/png');   // 真实 <img>，便于长按保存
     genStatus.textContent = t('okGen', m.totalCols, m.totalRows, m.fs);
   }
 
@@ -153,7 +157,7 @@
           // 分享失败则继续走下面的下载兜底
         }
       }
-      // 桌面端兜底：使用 download 属性下载
+      // 桌面端或内嵌浏览器：尝试 download 属性下载
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'three_code.png';
@@ -161,6 +165,8 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      // 微信等内嵌浏览器会拦截下载/分享，提示用户长按图片保存
+      genStatus.textContent = t('saveTip');
     }, 'image/png');
   });
 
